@@ -59,9 +59,27 @@ Server config via environment variables:
 - `RUMI_SESSION_SECRET` — HMAC secret for seat tokens; **set this in
   production**, the default is a dev-only placeholder
 - `LOG_LEVEL` — Fastify logger level, default `info`
+- `RUMI_DATA_DIR` — directory for room snapshots, default `<cwd>/data`
 
 Room snapshots are written to `packages/server/data/*.json` so a restart
 doesn't lose in-progress games.
+
+## Deploy
+
+The client reads `VITE_API_URL` at build time; when unset everything runs
+same-origin (the local full-stack mode above). In production the two run
+apart:
+
+- **Server → Koyeb**: the repo's `Dockerfile` builds a slim Node image
+  that only runs the API (static client serving is skipped when
+  `packages/client/dist` is absent). On the free tier storage is
+  ephemeral, so room snapshots don't survive a redeploy. Set
+  `RUMI_SESSION_SECRET` in the service env.
+- **Client → Vercel**: `vercel.json` builds the Vite bundle
+  (`pnpm build`) with `VITE_API_URL` pointing at the Koyeb
+  URL (e.g. `https://<service>.koyeb.app`) and serves it as a static SPA
+  with `/r/:code` rewrites to `index.html`. The API and WebSocket calls
+  go straight to Koyeb cross-origin; the server sets CORS headers.
 
 ## What's implemented
 

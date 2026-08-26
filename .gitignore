@@ -6,3 +6,6 @@ build/
 packages/server/data/*.json
 !packages/server/data/.gitkeep
 .env
+
+# Local Netlify folder
+.netlify

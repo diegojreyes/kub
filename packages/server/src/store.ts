@@ -8,7 +8,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { GameState } from "@rumi/shared";
 
-const DATA_DIR = path.resolve(process.cwd(), "data");
+const DATA_DIR = path.resolve(process.env.RUMI_DATA_DIR ?? path.join(process.cwd(), "data"));
 
 async function ensureDir() {
   await mkdir(DATA_DIR, { recursive: true });

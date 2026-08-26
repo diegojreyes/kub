@@ -1,0 +1,7 @@
+{
+  "deploy": {
+    "org": "diegojreyes",
+    "app": "rumi-server-deno"
+  }
+}
+

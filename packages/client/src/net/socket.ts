@@ -3,6 +3,7 @@
  * incoming messages into the store and exposes typed send() helpers.
  */
 import type { ClientMessage, ServerMessage } from "@rumi/shared";
+import { wsUrl } from "./api.js";
 
 export type Unsubscribe = () => void;
 
@@ -16,8 +17,7 @@ export class RumiSocket {
   private queue: ClientMessage[] = [];
 
   constructor() {
-    const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    this.url = `${proto}//${location.host}/ws`;
+    this.url = wsUrl("/ws");
   }
 
   connect() {

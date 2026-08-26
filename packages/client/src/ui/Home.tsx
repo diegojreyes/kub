@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiUrl } from "../net/api.js";
 
 function loadNick(): string {
   const saved = sessionStorage.getItem("rumi:nick");
@@ -23,7 +24,7 @@ export function Home({ onEnterRoom }: { onEnterRoom: (code: string) => void }) {
     setCreating(true);
     setError(null);
     try {
-      const res = await fetch("/rooms", { method: "POST" });
+      const res = await fetch(apiUrl("/rooms"), { method: "POST" });
       if (!res.ok) throw new Error("Couldn't create a room.");
       const data = (await res.json()) as { code: string };
       onEnterRoom(data.code);

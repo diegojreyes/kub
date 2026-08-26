@@ -1,0 +1,23 @@
+{
+  "unstable": ["sloppy-imports"],
+  "imports": {
+    "zod": "npm:zod@3.23.8"
+  },
+  "tasks": {
+    "dev": "deno run --watch --allow-env --allow-net --unstable-kv src/main.ts",
+    "start": "deno run --allow-env --allow-net --unstable-kv src/main.ts",
+    "check": "deno check src/main.ts",
+    "test": "deno test --allow-env --allow-net --unstable-kv test/"
+  },
+  "deploy": {
+    "org": "diegojreyes",
+    "app": "rumi-server-deno"
+  }
+}
+
+
+
+
+
+
+

@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import cors from "@fastify/cors";
 import fastifyStatic from "@fastify/static";
 import fastifyWebsocket from "@fastify/websocket";
 import { ClientMessage, projectState, type SeatId } from "@rumi/shared";
@@ -12,13 +14,17 @@ import { issueToken, verifyToken } from "./session.js";
 const PORT = Number(process.env.PORT ?? 8080);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_DIST = path.resolve(__dirname, "../../client/dist");
+const SERVES_CLIENT = existsSync(path.join(CLIENT_DIST, "index.html"));
 
 const app = Fastify({ logger: { level: process.env.LOG_LEVEL ?? "info" } });
 const registry = new RoomRegistry();
 await registry.boot();
 
+await app.register(cors, { origin: true });
 await app.register(fastifyWebsocket, { options: { maxPayload: 1024 * 1024 } });
-await app.register(fastifyStatic, { root: CLIENT_DIST, wildcard: false });
+if (SERVES_CLIENT) {
+  await app.register(fastifyStatic, { root: CLIENT_DIST, wildcard: false });
+}
 
 app.get("/health", async () => ({ ok: true }));
 
@@ -132,9 +138,10 @@ app.register(async (fastify) => {
   });
 });
 
-// SPA fallback for client-side routing (e.g. /r/KUBZ).
+// SPA fallback for client-side routing (e.g. /r/KUBZ) — only when this
+// process also serves the built client (i.e. local/full-stack mode).
 app.setNotFoundHandler((req, reply) => {
-  if (req.raw.method === "GET" && !req.url.startsWith("/ws")) {
+  if (SERVES_CLIENT && req.raw.method === "GET" && !req.url.startsWith("/ws")) {
     reply.type("text/html").sendFile("index.html");
   } else {
     reply.code(404).send({ error: "not found" });
